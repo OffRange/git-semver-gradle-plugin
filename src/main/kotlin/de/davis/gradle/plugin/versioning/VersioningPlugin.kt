@@ -5,6 +5,7 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.file.SourceDirectorySet
 import org.gradle.api.model.ObjectFactory
+import org.gradle.api.provider.Provider
 import org.gradle.api.provider.ProviderFactory
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.kotlin.dsl.*
@@ -19,43 +20,34 @@ class VersioningPlugin @Inject constructor(
         val ext =
             extensions.create<VersioningExtension>(VersioningExtension.EXTENSION_NAME, objectFactory, providers, rootDir)
 
-
         addDependencies()
+
+        val versionName = providers.provider { ext.computedVersion.toString() }
+        val versionCode = providers.provider { ext.computedVersionCode.toLong() }
+
+        tasks.register<VersionPrinter>("printVersion") {
+            version = versionName
+            this.versionCode = versionCode
+        }
+
+        registerAndroidVersionProviders(versionName, versionCode)
+        registerKotlinJvmVersionProvider(versionName, versionCode)
+
         afterEvaluate {
-            val nextVersion = ext.computedVersion
-            version = nextVersion
+            project.version = ext.computedVersion
+        }
+    }
 
-            tasks.register<VersionPrinter>("printVersion") {
-                version = nextVersion.toString()
-                versionCode = ext.computedVersionCode.toLong()
-            }
-
+    private fun Project.registerKotlinJvmVersionProvider(versionName: Provider<String>, versionCode: Provider<Long>) {
+        pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
             val generatorTask = tasks.register<GenerateVersionVersionProviderTask>("generateVersionProviderFile") {
-                description =
-                    "Generates a Kotlin file that provides functions to receive the version of the current project"
-                group = "versioning"
-
-                version = nextVersion.toString()
-                versionCode = ext.computedVersionCode.toLong()
+                version = versionName
+                this.versionCode = versionCode
                 outputDir = layout.buildDirectory.dir("generated/versioning/kotlin")
             }
 
-            /* TODO this causes the IDE to warn the user about "Duplicate content roots detected"
-            runInAndroidAppExtension {
-                sourceSets.getByName("main") {
-                    kotlin.srcDir(outputDir)
-                }
-            }
-            */
-
-            extensions.findByType<SourceSetContainer>()
-                ?.findByName("main")
-                ?.extensions
-                ?.findByType<SourceDirectorySet>()
-                ?.srcDir(generatorTask.flatMap { it.outputDir })
-
-            project.tasks.matching { it.name.startsWith("process") }.configureEach {
-                dependsOn(generatorTask)
+            extensions.getByType<SourceSetContainer>().named("main") {
+                extensions.findByType<SourceDirectorySet>()?.srcDir(generatorTask.flatMap { it.outputDir })
             }
         }
     }
