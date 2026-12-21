@@ -1,6 +1,5 @@
 package de.davis.gradle.plugin.versioning
 
-import io.github.z4kn4fein.semver.Version
 import org.gradle.api.DefaultTask
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
@@ -14,18 +13,17 @@ abstract class VersionPrinter : DefaultTask() {
     }
 
     @get:Input
-    abstract val version: Property<Version>
+    abstract val version: Property<String>
 
     @get:Input
-    abstract val versionCodeGenerator: Property<VersionCodeGenerator>
-
-
-    private val lines = mutableListOf<Content>()
+    abstract val versionCode: Property<Long>
 
     @TaskAction
     fun execute() {
-        lines.add(Content("Version Name", version.get()))
-        lines.add(Content("Version Code", versionCodeGenerator.get()(version.get())))
+        val lines = listOf(
+            Content("Version Name", version.get()),
+            Content("Version Code", versionCode.get()),
+        )
         val maxDescription = lines.maxOf { it.description.length }
         val maxContent = lines.maxOf { it.content.toString().length }
 

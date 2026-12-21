@@ -1,7 +1,6 @@
 package de.davis.gradle.plugin.versioning
 
 import de.davis.gradle.plugin.versioning.task.GenerateVersionVersionProviderTask
-import io.github.z4kn4fein.semver.Version
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.file.SourceDirectorySet
@@ -26,9 +25,9 @@ class VersioningPlugin @Inject constructor(
             val nextVersion = ext.computedVersion
             version = nextVersion
 
-            val versionPrinter = tasks.register<VersionPrinter>("printVersion") {
-                versionCodeGenerator = ext.versionCodeGenerator
-                version = target.version as Version
+            tasks.register<VersionPrinter>("printVersion") {
+                version = nextVersion.toString()
+                versionCode = ext.computedVersionCode.toLong()
             }
 
             val generatorTask = tasks.register<GenerateVersionVersionProviderTask>("generateVersionProviderFile") {
@@ -36,7 +35,6 @@ class VersioningPlugin @Inject constructor(
                     "Generates a Kotlin file that provides functions to receive the version of the current project"
                 group = "versioning"
 
-                dependsOn(versionPrinter.get())
                 version = nextVersion.toString()
                 versionCode = ext.computedVersionCode.toLong()
                 outputDir = layout.buildDirectory.dir("generated/versioning/kotlin")
