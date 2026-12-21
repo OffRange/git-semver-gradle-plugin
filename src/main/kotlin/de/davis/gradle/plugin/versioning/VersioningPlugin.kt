@@ -6,15 +6,19 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.file.SourceDirectorySet
 import org.gradle.api.model.ObjectFactory
+import org.gradle.api.provider.ProviderFactory
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.kotlin.dsl.*
 import javax.inject.Inject
 
-class VersioningPlugin @Inject constructor(private val objectFactory: ObjectFactory) : Plugin<Project> {
+class VersioningPlugin @Inject constructor(
+    private val objectFactory: ObjectFactory,
+    private val providers: ProviderFactory,
+) : Plugin<Project> {
 
     override fun apply(target: Project): Unit = with(target) {
         val ext =
-            extensions.create<VersioningExtension>(VersioningExtension.EXTENSION_NAME, objectFactory, rootDir, logger)
+            extensions.create<VersioningExtension>(VersioningExtension.EXTENSION_NAME, objectFactory, providers, rootDir)
 
 
         addDependencies()

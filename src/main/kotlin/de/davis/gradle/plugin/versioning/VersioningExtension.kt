@@ -3,11 +3,11 @@ package de.davis.gradle.plugin.versioning
 import io.github.z4kn4fein.semver.Inc
 import io.github.z4kn4fein.semver.Version
 import org.eclipse.jgit.api.Git
-import org.gradle.api.logging.Logger
 import org.gradle.api.model.ObjectFactory
+import org.gradle.api.provider.ProviderFactory
 import java.io.File
 
-open class VersioningExtension(objectFactory: ObjectFactory, rootDir: File, logger: Logger) {
+open class VersioningExtension(objectFactory: ObjectFactory, providers: ProviderFactory, rootDir: File) {
 
     /**
      * The channel to use for version computation.
@@ -46,15 +46,21 @@ open class VersioningExtension(objectFactory: ObjectFactory, rootDir: File, logg
      * The version computation is performed using the [Git.computeVersion] function, which takes into account the latest tag,
      * commits since the last tag, the specified channel, default increment strategy, whether to use a short hash, and the minimum version.
      *
-     * If the version computation fails due to any reason, a warning message is logged, and the computed version is set to null.
+     * The computation runs in [GitVersionSource], so the configuration cache re-checks it on every build.
+     *
+     * If the version computation fails due to any reason, a warning message is logged, and [minVersion] is used instead.
      * @see computeVersion
      */
-    val computedVersion by lazy {
-        runCatching {
-            Git.open(rootDir).computeVersion(channel, defaultIncrement, useShortHash, minVersion)
-        }.onFailure {
-            logger.warn("Version could not be computed, falling back to min version $minVersion", it)
-        }.getOrDefault(minVersion)
+    val computedVersion: Version by lazy {
+        providers.of(GitVersionSource::class.java) {
+            parameters {
+                this.rootDir.set(rootDir)
+                this.channel.set(this@VersioningExtension.channel)
+                this.defaultIncrement.set(this@VersioningExtension.defaultIncrement)
+                this.useShortHash.set(this@VersioningExtension.useShortHash)
+                this.minVersion.set(this@VersioningExtension.minVersion.toString())
+            }
+        }.orNull?.let(Version::parse) ?: minVersion
     }
 
     /**
