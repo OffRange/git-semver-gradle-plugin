@@ -1,9 +1,12 @@
 package de.davis.gradle.plugin.versioning
 
+import de.davis.gradle.plugin.versioning.task.GenerateVersionVersionProviderTask
 import io.github.z4kn4fein.semver.Version
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.file.SourceDirectorySet
 import org.gradle.api.model.ObjectFactory
+import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.kotlin.dsl.*
 import javax.inject.Inject
 
@@ -19,23 +22,35 @@ class VersioningPlugin @Inject constructor(private val objectFactory: ObjectFact
             val nextVersion = ext.computedVersion
             version = nextVersion
 
-            createVersionProviderFile(nextVersion, ext.computedVersionCode)
-
             val versionPrinter = tasks.register<VersionPrinter>("printVersion") {
                 versionCodeGenerator = ext.versionCodeGenerator
                 version = target.version as Version
             }
 
-            val generatorTask = tasks.register("generateVersionProviderFile") {
+            val generatorTask = tasks.register<GenerateVersionVersionProviderTask>("generateVersionProviderFile") {
                 description =
                     "Generates a Kotlin file that provides functions to receive the version of the current project"
                 group = "versioning"
 
                 dependsOn(versionPrinter.get())
-                doLast {
-                    createVersionProviderFile(nextVersion, ext.computedVersionCode)
+                version = nextVersion.toString()
+                versionCode = ext.computedVersionCode.toLong()
+                outputDir = layout.buildDirectory.dir("generated/versioning/kotlin")
+            }
+
+            /* TODO this causes the IDE to warn the user about "Duplicate content roots detected"
+            runInAndroidAppExtension {
+                sourceSets.getByName("main") {
+                    kotlin.srcDir(outputDir)
                 }
             }
+            */
+
+            extensions.findByType<SourceSetContainer>()
+                ?.findByName("main")
+                ?.extensions
+                ?.findByType<SourceDirectorySet>()
+                ?.srcDir(generatorTask.flatMap { it.outputDir })
 
             project.tasks.matching { it.name.startsWith("process") }.configureEach {
                 dependsOn(generatorTask)
