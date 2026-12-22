@@ -3,6 +3,12 @@
 This Gradle plugin leverages Git to manage project versioning, adhering to semantic versioning principles. It provides
 several customization options, especially useful for development and debugging purposes.
 
+## Requirements
+
+- Gradle 9.0 or newer
+- JDK 17 or newer to run Gradle
+- Android Gradle Plugin 9 for Android projects
+
 ## Getting Started
 
 Add the plugin to your `build.gradle.kts` file:
