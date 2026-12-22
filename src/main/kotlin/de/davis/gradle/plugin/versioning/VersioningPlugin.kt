@@ -26,8 +26,6 @@ class VersioningPlugin @Inject constructor(
                 rootDir
             )
 
-        addDependencies()
-
         val versionName = providers.provider { ext.computedVersion.toString() }
         val versionCode = providers.provider { ext.computedVersionCode.toLong() }
 
@@ -55,18 +53,6 @@ class VersioningPlugin @Inject constructor(
             extensions.getByType<SourceSetContainer>().named("main") {
                 extensions.findByType<SourceDirectorySet>()?.srcDir(generatorTask.flatMap { it.outputDir })
             }
-        }
-    }
-
-    private fun Project.addDependencies() {
-        dependencies {
-            implementation("io.github.z4kn4fein:semver:3.1.0")
-        }
-    }
-
-    private fun DependencyHandlerScope.implementation(dependencyNotation: Any) {
-        runCatching {
-            add("implementation", dependencyNotation)
         }
     }
 }

@@ -102,8 +102,8 @@ class GitVersionGeneratorTest {
         project.root.resolve("build.gradle.kts").writeText(
             """
                 plugins {
-                    kotlin("jvm") version "$KOTLIN_TEST_VERSION"
                     id("io.github.offrange.git-semantic-versioning")
+                    kotlin("jvm") version "$KOTLIN_TEST_VERSION"
                 }
 
                 repositories {
@@ -112,12 +112,23 @@ class GitVersionGeneratorTest {
             """.trimIndent()
         )
 
+        project.root.resolve("src/main/kotlin").mkdirs()
+        project.root.resolve("src/main/kotlin/Usage.kt").writeText(
+            """
+                import de.davis.versioning.projectVersion
+
+                val stable: Boolean = projectVersion.preRelease == null
+                val parts: List<Int> = listOf(projectVersion.major, projectVersion.minor, projectVersion.patch)
+                val code: Long = projectVersion.code
+            """.trimIndent()
+        )
+
         gradleRunner(project.root)
             .withArguments("compileKotlin", "--configuration-cache")
             .build()
 
         val provider = project.root.resolve("build/generated/versioning/kotlin/de/davis/versioning/VersionProvider.kt")
-        assertTrue(provider.readText().contains("0.1.0"))
+        assertTrue(provider.readText().contains("name = \"0.1.0\""))
     }
 
     private fun gradleRunner(projectDir: File): GradleRunner = GradleRunner.create()

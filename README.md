@@ -107,9 +107,19 @@ To use this plugin for versioning your Android app, follow these steps:
 2. Remove or comment out the `versionName` and `versionCode` properties in the `defaultConfig` block within
    the `application` extension.
 3. Apply `android versionedBy versioning` to the root of your build.gradle.kts file
-4. Add `io.github.z4kn4fein:semver:3.1.0` dependency
 
-The generated `VersionProvider` file is added to every variant's Kotlin sources automatically.
+The generated `VersionProvider` file is added to every variant's Kotlin sources automatically. It needs no extra
+dependency: `projectVersion` holds every part of the version, and its `name` can be parsed with any semver library.
+
+```kotlin
+import de.davis.versioning.projectVersion
+
+projectVersion.name          // "1.2.0-rc.1+dev.3.abc1234"
+projectVersion.major         // 1
+projectVersion.preRelease    // "rc.1", or null for a stable release
+projectVersion.buildMetadata // "dev.3.abc1234", or null
+projectVersion.code          // the version code
+```
 
 ```kotlin
 android versionedBy versioning
@@ -127,10 +137,6 @@ android {
             useSupportLibrary = true
         }
     }
-}
-
-dependencies {
-    implementation("io.github.z4kn4fein:semver:3.1.0")
 }
 ```
 
