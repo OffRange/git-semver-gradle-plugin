@@ -148,7 +148,7 @@ class GitVersionGeneratorTest {
     }
 
     private companion object {
-        const val KOTLIN_TEST_VERSION = "2.2.20"
+        const val KOTLIN_TEST_VERSION = "2.5.0"
     }
 
     private class TempProject(val root: File) {
