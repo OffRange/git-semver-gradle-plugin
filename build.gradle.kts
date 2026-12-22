@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "io.github.offrange"
-version = "0.2.6"
+version = "0.3.0"
 
 dependencies {
     implementation(libs.semantic.versioning)
