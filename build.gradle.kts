@@ -30,6 +30,8 @@ kotlin {
 
 tasks.test {
     useJUnitPlatform()
+
+    providers.gradleProperty("testGradleVersion").orNull?.let { systemProperty("testGradleVersion", it) }
 }
 
 gradlePlugin {

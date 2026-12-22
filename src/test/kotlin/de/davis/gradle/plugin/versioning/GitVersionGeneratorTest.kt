@@ -8,6 +8,7 @@ import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class GitVersionGeneratorTest {
 
@@ -34,9 +35,7 @@ class GitVersionGeneratorTest {
     fun `computes min version when no git initiated`() {
         val tempFolder = createTempFolder()
 
-        val output = GradleRunner.create()
-            .withProjectDir(tempFolder.root)
-            .withPluginClasspath()
+        val output = gradleRunner(tempFolder.root)
             .withArguments("printVersion")
             .build().output.lines().filter {
                 it.contains("^\\|.*\\|".toRegex())
@@ -97,6 +96,35 @@ class GitVersionGeneratorTest {
         }
     }
 
+    @Test
+    fun `generated version provider compiles in a kotlin jvm project`() {
+        val project = createTempFolder()
+        project.root.resolve("build.gradle.kts").writeText(
+            """
+                plugins {
+                    kotlin("jvm") version "$KOTLIN_TEST_VERSION"
+                    id("io.github.offrange.git-semantic-versioning")
+                }
+
+                repositories {
+                    mavenCentral()
+                }
+            """.trimIndent()
+        )
+
+        gradleRunner(project.root)
+            .withArguments("compileKotlin", "--configuration-cache")
+            .build()
+
+        val provider = project.root.resolve("build/generated/versioning/kotlin/de/davis/versioning/VersionProvider.kt")
+        assertTrue(provider.readText().contains("0.1.0"))
+    }
+
+    private fun gradleRunner(projectDir: File): GradleRunner = GradleRunner.create()
+        .withProjectDir(projectDir)
+        .withPluginClasspath()
+        .apply { System.getProperty("testGradleVersion")?.let(::withGradleVersion) }
+
     private fun createTempFolder() = TempProject(tempDir).apply {
         newFile("settings.gradle.kts").writeText("rootProject.name = \"testproject\"")
         newFile("build.gradle.kts").writeText(
@@ -106,6 +134,10 @@ class GitVersionGeneratorTest {
                 }
             """.trimIndent()
         )
+    }
+
+    private companion object {
+        const val KOTLIN_TEST_VERSION = "2.2.20"
     }
 
     private class TempProject(val root: File) {
