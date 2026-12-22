@@ -1,6 +1,7 @@
 package de.davis.gradle.plugin.versioning
 
 import de.davis.gradle.plugin.versioning.task.GenerateVersionVersionProviderTask
+import de.davis.gradle.plugin.versioning.task.VersionPrinter
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.file.SourceDirectorySet
@@ -18,7 +19,12 @@ class VersioningPlugin @Inject constructor(
 
     override fun apply(target: Project): Unit = with(target) {
         val ext =
-            extensions.create<VersioningExtension>(VersioningExtension.EXTENSION_NAME, objectFactory, providers, rootDir)
+            extensions.create<VersioningExtension>(
+                VersioningExtension.EXTENSION_NAME,
+                objectFactory,
+                providers,
+                rootDir
+            )
 
         addDependencies()
 

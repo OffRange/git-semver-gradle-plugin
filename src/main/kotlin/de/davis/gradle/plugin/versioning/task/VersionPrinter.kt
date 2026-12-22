@@ -1,4 +1,4 @@
-package de.davis.gradle.plugin.versioning
+package de.davis.gradle.plugin.versioning.task
 
 import org.gradle.api.DefaultTask
 import org.gradle.api.provider.Property
