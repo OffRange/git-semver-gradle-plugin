@@ -42,7 +42,7 @@ gradlePlugin {
             displayName = "Gradle Git Semantic Versioning Plugin"
             description =
                 "A Gradle plugin that automatically versions your project based on Git tags, following the Semantic Versioning 2.0 specification."
-            tags = listOf("git", "vcs", "semantic version", "semver", "versioning")
+            tags = listOf("git", "vcs", "semantic-versioning", "semver", "versioning")
             id = "$group.git-semantic-versioning"
             implementationClass = "de.davis.gradle.plugin.versioning.VersioningPlugin"
         }
