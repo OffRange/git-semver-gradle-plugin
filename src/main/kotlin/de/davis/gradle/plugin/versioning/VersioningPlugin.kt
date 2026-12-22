@@ -54,7 +54,7 @@ class VersioningPlugin @Inject constructor(
 
     private fun Project.addDependencies() {
         dependencies {
-            implementation("io.github.z4kn4fein:semver:2.0.0")
+            implementation("io.github.z4kn4fein:semver:3.1.0")
         }
     }
 

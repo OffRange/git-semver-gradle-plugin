@@ -1,10 +1,10 @@
 [versions]
-semanticVersioning = "2.0.0"
-jGit = "6.8.0.202311291450-r"
-kotlinpoet = "1.16.0"
-agp = "8.5.1"
-gradlePluginPublish = "1.2.1"
-junit = "5.1.0"
+semanticVersioning = "3.1.0"
+jGit = "7.8.1.202611041320-r"
+kotlinpoet = "2.2.0"
+agp = "9.5.3"
+gradlePluginPublish = "2.2.1"
+junit = "6.1.3"
 
 [libraries]
 semantic-versioning = { group = "io.github.z4kn4fein", name = "semver", version.ref = "semanticVersioning" }

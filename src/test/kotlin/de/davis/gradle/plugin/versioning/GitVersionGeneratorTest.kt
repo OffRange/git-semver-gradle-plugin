@@ -2,13 +2,17 @@ package de.davis.gradle.plugin.versioning
 
 import io.github.z4kn4fein.semver.toVersion
 import org.eclipse.jgit.api.Git
-import org.gradle.internal.impldep.org.junit.rules.TemporaryFolder
 import org.gradle.testkit.runner.GradleRunner
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.io.File
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 
 class GitVersionGeneratorTest {
+
+    @TempDir
+    lateinit var tempDir: File
 
     @Test
     fun `computes minimum version when no commits`() {
@@ -93,9 +97,7 @@ class GitVersionGeneratorTest {
         }
     }
 
-    private fun createTempFolder() = TemporaryFolder().apply {
-        create()
-
+    private fun createTempFolder() = TempProject(tempDir).apply {
         newFile("settings.gradle.kts").writeText("rootProject.name = \"testproject\"")
         newFile("build.gradle.kts").writeText(
             """
@@ -104,5 +106,9 @@ class GitVersionGeneratorTest {
                 }
             """.trimIndent()
         )
+    }
+
+    private class TempProject(val root: File) {
+        fun newFile(name: String): File = root.resolve(name).apply { createNewFile() }
     }
 }

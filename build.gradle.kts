@@ -25,7 +25,6 @@ tasks.test {
     useJUnitPlatform()
 }
 
-@Suppress("UnstableApiUsage")
 gradlePlugin {
     website = "https://github.com/OffRange/git-semver-gradle-plugin"
     vcsUrl = "https://github.com/offrange/git-semver-gradle-plugin.git"
